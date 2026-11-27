@@ -56,7 +56,3 @@ export async function fetchNoteById(id: string): Promise<Note> {
   return response.data;
 }
 
-export async function getTags(): Promise<NoteTag[]> {
-  const response = await api.get<NoteTag[]>("/tags");
-  return response.data;
-}
