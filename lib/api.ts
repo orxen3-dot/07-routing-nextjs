@@ -20,15 +20,17 @@ interface FetchNotesParams {
   page: number;
   perPage: number;
   search?: string;
+  tag?: NoteTag;
 }
 
 export async function fetchNotes({
   page,
   perPage,
   search,
+  tag,
 }: FetchNotesParams): Promise<FetchNotesResponse> {
   const response = await api.get<FetchNotesResponse>("/notes", {
-    params: { page, perPage, search },
+    params: { page, perPage, search, tag },
   });
   return response.data;
 }
@@ -51,5 +53,10 @@ export async function deleteNote(id: string): Promise<Note> {
 
 export async function fetchNoteById(id: string): Promise<Note> {
   const response = await api.get<Note>(`/notes/${id}`);
+  return response.data;
+}
+
+export async function getTags(): Promise<NoteTag[]> {
+  const response = await api.get<NoteTag[]>("/tags");
   return response.data;
 }
