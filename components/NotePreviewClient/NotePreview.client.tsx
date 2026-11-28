@@ -1,12 +1,16 @@
-import Modal from "../Modal/Modal"
-import NoteDetailsClient from "@/app/notes/[id]/NoteDetails.client"
 
-const NotePreviewClient = () => {
+"use client";
+
+import { useRouter } from "next/navigation";
+import Modal from "@/components/Modal/Modal";
+import NoteDetailsClient from "@/app/notes/[id]/NoteDetails.client";
+
+export default function NotePreviewClient() {
+    const router = useRouter();
+
     return (
-        <Modal onClose={() => { }} >
+        <Modal onClose={() => router.back()}>
             <NoteDetailsClient />
         </Modal>
-    )
+    );
 }
-
-export default NotePreviewClient
