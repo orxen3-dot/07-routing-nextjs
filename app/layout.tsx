@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
-  children, modal
+  children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
   modal?: React.ReactNode;

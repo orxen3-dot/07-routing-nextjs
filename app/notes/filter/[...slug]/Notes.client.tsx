@@ -16,7 +16,6 @@ type NotesClientProps = {
   tag?: NoteTag;
 };
 
-
 function NotesClient({ tag }: NotesClientProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -36,7 +35,12 @@ function NotesClient({ tag }: NotesClientProps) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["notes", currentPage, debouncedSearch, tag],
     queryFn: () =>
-      fetchNotes({ page: currentPage, perPage: 12, search: debouncedSearch, tag }),
+      fetchNotes({
+        page: currentPage,
+        perPage: 12,
+        search: debouncedSearch,
+        tag,
+      }),
     placeholderData: keepPreviousData,
   });
 
