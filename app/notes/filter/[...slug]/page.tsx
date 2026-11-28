@@ -1,23 +1,42 @@
+import {
+    QueryClient,
+    dehydrate,
+    HydrationBoundary,
+} from "@tanstack/react-query";
 import { fetchNotes } from "@/lib/api";
 import type { NoteTag } from "@/types/note";
-import NoteList from "@/components/NoteList/NoteList";
+import NotesClient from "./Notes.client";
 
-type NotesByCategoryProps = {
+type NotesByTagProps = {
     params: Promise<{
-        slug: NoteTag[] | ["all"];
+        slug: string[];
     }>;
 };
 
-const NotesByTag = async ({ params }: NotesByCategoryProps) => {
+export default async function NotesByTag({
+    params,
+}: NotesByTagProps) {
     const { slug } = await params;
-    const tag = slug[0] === "all" ? undefined : slug[0];
-    const response = await fetchNotes({ page: 1, perPage: 10, tag });
+
+    const tag: NoteTag | undefined =
+        slug[0] === "all" ? undefined : (slug[0] as NoteTag);
+
+    const queryClient = new QueryClient();
+
+    await queryClient.prefetchQuery({
+        queryKey: ["notes", 1, "", tag],
+        queryFn: () =>
+            fetchNotes({
+                page: 1,
+                perPage: 12,
+                search: "",
+                tag,
+            }),
+    });
 
     return (
-        <div>
-            {response?.notes?.length > 0 && <NoteList notes={response.notes} />}
-        </div>
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <NotesClient tag={tag} />
+        </HydrationBoundary>
     );
-};
-
-export default NotesByTag;
+}
