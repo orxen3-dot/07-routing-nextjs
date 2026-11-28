@@ -1,9 +1,32 @@
-import NotePreview from "@/components/NotePreview/NotePreview";
+
+import {
+    QueryClient,
+    dehydrate,
+    HydrationBoundary,
+} from "@tanstack/react-query";
+
+import { fetchNoteById } from "@/lib/api";
+import NotePreviewClient from "./NotePreview.client";
 
 type NotePreviewPageProps = {
-  params: Promise<{ id: string }>;
+    params: Promise<{ id: string }>;
 };
 
-export default function NotePreviewPage({ params }: NotePreviewPageProps) {
-  return <NotePreview params={params} />;
+export default async function NotePreviewPage({
+    params,
+}: NotePreviewPageProps) {
+    const { id } = await params;
+
+    const queryClient = new QueryClient();
+
+    await queryClient.prefetchQuery({
+        queryKey: ["note", id],
+        queryFn: () => fetchNoteById(id),
+    });
+
+    return (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <NotePreviewClient />
+        </HydrationBoundary>
+    );
 }
